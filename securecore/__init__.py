@@ -1,7 +1,7 @@
 """Pacote principal do SecureCore Enterprise."""
 
 from flask import Flask
-from .rotas import rotas
+from .routes import rotas
 
 
 def criar_app():
