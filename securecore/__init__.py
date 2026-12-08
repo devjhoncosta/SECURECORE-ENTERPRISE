@@ -1,12 +1,12 @@
 """Pacote principal do SecureCore Enterprise."""
+
 from flask import Flask
+from .rotas import rotas
 
 
 def criar_app():
     app = Flask(__name__)
 
-    @app.route("/")
-    def inicio():
-        return "Bem-vindo ao SecureCore Enterprise!"
+    app.register_blueprint(rotas)
 
     return app
