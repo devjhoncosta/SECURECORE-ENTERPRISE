@@ -146,3 +146,7 @@ class ArvoreAVL:
             self._pos_ordem(no.esquerda, resultado)
             self._pos_ordem(no.direita, resultado)
             resultado.append(no.chave)
+
+    # Altura total da árvore
+    def altura(self):
+        return self._altura(self.raiz)
