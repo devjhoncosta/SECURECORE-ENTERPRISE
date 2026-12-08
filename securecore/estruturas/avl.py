@@ -134,3 +134,15 @@ class ArvoreAVL:
             resultado.append(no.chave)
             self._pre_ordem(no.esquerda, resultado)
             self._pre_ordem(no.direita, resultado)
+
+    # Percurso em pós-ordem #
+    def pos_ordem(self):
+        resultado = []
+        self._pos_ordem(self.raiz, resultado)
+        return resultado
+
+    def _pos_ordem(self, no, resultado):
+        if no is not None:
+            self._pos_ordem(no.esquerda, resultado)
+            self._pos_ordem(no.direita, resultado)
+            resultado.append(no.chave)
