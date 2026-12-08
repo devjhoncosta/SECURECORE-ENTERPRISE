@@ -16,3 +16,5 @@ __pycache__/
 
 # Arquivos temporários do Windows
 Thumbs.db
+
+.pytest_cache/
