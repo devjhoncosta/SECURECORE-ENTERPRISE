@@ -94,3 +94,19 @@ class ArvoreAVL:
             return self._rotacao_direita_esquerda(no)
 
         return no
+    
+    # Busca de uma chave
+    def buscar(self, chave):
+        atual = self.raiz
+
+        while atual is not None:
+            if chave == atual.chave:
+                return atual
+
+            elif chave < atual.chave:
+                atual = atual.esquerda
+
+            else:
+                atual = atual.direita
+
+        return None
