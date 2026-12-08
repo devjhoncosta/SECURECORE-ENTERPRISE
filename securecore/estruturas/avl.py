@@ -8,6 +8,7 @@ class NoAVL:
 class ArvoreAVL:
     def __init__(self):
         self.raiz = None
+        self.rotacoes = []
 
     def _altura(self, no):
         if no is None:
@@ -62,6 +63,7 @@ class ArvoreAVL:
     
     # Inserção de uma chave
     def inserir(self, chave):
+        self.rotacoes = []
         self.raiz = self._inserir(self.raiz, chave)
 
     def _inserir(self, no, chave):
@@ -81,17 +83,29 @@ class ArvoreAVL:
 
         fator = self._fator_balanceamento(no)
 
+        # Caso LL
         if fator > 1 and chave < no.esquerda.chave:
-            return self._rotacao_direita(no)
+            nova_raiz = self._rotacao_direita(no)
+            self._registrar_rotacao("LL", no, nova_raiz)
+            return nova_raiz
 
+        # Caso RR
         if fator < -1 and chave > no.direita.chave:
-            return self._rotacao_esquerda(no)
+            nova_raiz = self._rotacao_esquerda(no)
+            self._registrar_rotacao("RR", no, nova_raiz)
+            return nova_raiz
 
+        # Caso LR
         if fator > 1 and chave > no.esquerda.chave:
-            return self._rotacao_esquerda_direita(no)
+            nova_raiz = self._rotacao_esquerda_direita(no)
+            self._registrar_rotacao("LR", no, nova_raiz)
+            return nova_raiz
 
+        # Caso RL
         if fator < -1 and chave < no.direita.chave:
-            return self._rotacao_direita_esquerda(no)
+            nova_raiz = self._rotacao_direita_esquerda(no)
+            self._registrar_rotacao("RL", no, nova_raiz)
+            return nova_raiz
 
         return no
     
@@ -169,3 +183,11 @@ class ArvoreAVL:
             return -1
 
         return 1 + max(esquerda, direita)
+    
+    # Registro das rotações #
+    def _registrar_rotacao(self, tipo, no, nova_raiz):
+        self.rotacoes.append({
+            "tipo": tipo,
+            "no": no.chave,
+            "nova_raiz": nova_raiz.chave
+        })
