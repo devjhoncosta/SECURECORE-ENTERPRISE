@@ -25,3 +25,28 @@ class ArvoreAVL:
             return 0
 
         return self._altura(no.esquerda) - self._altura(no.direita)
+    
+    # ROTAÇÕES #
+    def _rotacao_direita(self, no):
+        nova_raiz = no.esquerda
+        temporario = nova_raiz.direita
+
+        nova_raiz.direita = no
+        no.esquerda = temporario
+
+        self._atualizar_altura(no)
+        self._atualizar_altura(nova_raiz)
+
+        return nova_raiz
+
+    def _rotacao_esquerda(self, no):
+        nova_raiz = no.direita
+        temporario = nova_raiz.esquerda
+
+        nova_raiz.esquerda = no
+        no.direita = temporario
+
+        self._atualizar_altura(no)
+        self._atualizar_altura(nova_raiz)
+
+        return nova_raiz
