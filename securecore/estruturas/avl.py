@@ -110,3 +110,15 @@ class ArvoreAVL:
                 atual = atual.direita
 
         return None
+    
+    # Percurso em ordem #
+    def em_ordem(self):
+        resultado = []
+        self._em_ordem(self.raiz, resultado)
+        return resultado
+
+    def _em_ordem(self, no, resultado):
+        if no is not None:
+            self._em_ordem(no.esquerda, resultado)
+            resultado.append(no.chave)
+            self._em_ordem(no.direita, resultado)
