@@ -60,3 +60,37 @@ class ArvoreAVL:
         no.direita = self._rotacao_direita(no.direita)
         return self._rotacao_esquerda(no)
     
+    # Inserção de uma chave
+    def inserir(self, chave):
+        self.raiz = self._inserir(self.raiz, chave)
+
+    def _inserir(self, no, chave):
+        if no is None:
+            return NoAVL(chave)
+
+        if chave < no.chave:
+            no.esquerda = self._inserir(no.esquerda, chave)
+
+        elif chave > no.chave:
+            no.direita = self._inserir(no.direita, chave)
+
+        else:
+            return no
+
+        self._atualizar_altura(no)
+
+        fator = self._fator_balanceamento(no)
+
+        if fator > 1 and chave < no.esquerda.chave:
+            return self._rotacao_direita(no)
+
+        if fator < -1 and chave > no.direita.chave:
+            return self._rotacao_esquerda(no)
+
+        if fator > 1 and chave > no.esquerda.chave:
+            return self._rotacao_esquerda_direita(no)
+
+        if fator < -1 and chave < no.direita.chave:
+            return self._rotacao_direita_esquerda(no)
+
+        return no
