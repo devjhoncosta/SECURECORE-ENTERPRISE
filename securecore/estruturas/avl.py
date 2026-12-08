@@ -147,6 +147,25 @@ class ArvoreAVL:
             self._pos_ordem(no.direita, resultado)
             resultado.append(no.chave)
 
-    # Altura total da árvore
+    # Altura total da árvore #
     def altura(self):
         return self._altura(self.raiz)
+    
+    # Validação do balanceamento #
+    def validar_balanceamento(self):
+        return self._validar_balanceamento(self.raiz) != -1
+
+    def _validar_balanceamento(self, no):
+        if no is None:
+            return 0
+
+        esquerda = self._validar_balanceamento(no.esquerda)
+        direita = self._validar_balanceamento(no.direita)
+
+        if esquerda == -1 or direita == -1:
+            return -1
+
+        if abs(esquerda - direita) > 1:
+            return -1
+
+        return 1 + max(esquerda, direita)
