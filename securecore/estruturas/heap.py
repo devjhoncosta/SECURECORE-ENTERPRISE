@@ -105,3 +105,23 @@ class HeapMinimo:
             )
 
             indice = menor
+
+    # Construção do Heap a partir de uma lista
+    def heapify(self, mensagens):
+        elementos = []
+
+        for ordem, (dados, prioridade) in enumerate(mensagens):
+            if type(prioridade) is not int or not 1 <= prioridade <= 5:
+                raise ValueError("A prioridade deve ser entre 1 e 5.")
+
+            elementos.append({
+                "dados": dados,
+                "prioridade": prioridade,
+                "ordem": ordem
+            })
+
+        self.elementos = elementos
+        self.contador = len(elementos)
+
+        for indice in range(len(self.elementos) // 2 - 1, -1, -1):
+            self._descer(indice)
