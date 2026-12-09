@@ -125,3 +125,16 @@ class HeapMinimo:
 
         for indice in range(len(self.elementos) // 2 - 1, -1, -1):
             self._descer(indice)
+
+    # Validação das propriedades do Heap
+    def validar_propriedades(self):
+        for indice in range(1, len(self.elementos)):
+            pai = self._pai(indice)
+
+            if self._menor(
+                self.elementos[indice],
+                self.elementos[pai]
+            ):
+                return False
+
+        return True
