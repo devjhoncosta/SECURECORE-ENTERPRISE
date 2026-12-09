@@ -164,3 +164,26 @@ class ArvoreRubroNegra:
             self._em_ordem(no.esquerda, resultado)
             resultado.append(no.dados)
             self._em_ordem(no.direita, resultado)
+
+    # Consulta por intervalo de IDs #
+    def consultar_intervalo(self, inicio, fim):
+        resultado = []
+        self._consultar_intervalo(self.raiz, inicio, fim, resultado)
+        return resultado
+
+    def _consultar_intervalo(self, no, inicio, fim, resultado):
+        if no is self.nil:
+            return
+
+        if no.chave > inicio:
+            self._consultar_intervalo(
+                no.esquerda, inicio, fim, resultado
+            )
+
+        if inicio <= no.chave <= fim:
+            resultado.append(no.dados)
+
+        if no.chave < fim:
+            self._consultar_intervalo(
+                no.direita, inicio, fim, resultado
+            )
