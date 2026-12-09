@@ -59,3 +59,34 @@ class ArvoreRubroNegra:
 
         nova_raiz.direita = no
         no.pai = nova_raiz
+
+    # Inserção de um novo registro #
+    def inserir(self, chave, dados=None):
+        novo = NoRubroNegra(chave, dados)
+        novo.esquerda = self.nil
+        novo.direita = self.nil
+
+        pai = self.nil
+        atual = self.raiz
+
+        while atual is not self.nil:
+            pai = atual
+
+            if chave < atual.chave:
+                atual = atual.esquerda
+            elif chave > atual.chave:
+                atual = atual.direita
+            else:
+                atual.dados = dados
+                return
+
+        novo.pai = pai
+
+        if pai is self.nil:
+            self.raiz = novo
+        elif chave < pai.chave:
+            pai.esquerda = novo
+        else:
+            pai.direita = novo
+
+        self.raiz.cor = PRETO
