@@ -54,3 +54,54 @@ class HeapMinimo:
             )
 
             indice = pai
+
+    # Consulta da próxima mensagem
+    def peek(self):
+        if not self.elementos:
+            return None
+
+        return self.elementos[0]
+
+    # Remoção da mensagem prioritária
+    def remover(self):
+        if not self.elementos:
+            return None
+
+        primeiro = self.elementos[0]
+        ultimo = self.elementos.pop()
+
+        if self.elementos:
+            self.elementos[0] = ultimo
+            self._descer(0)
+
+        return primeiro
+
+    # Descida de um elemento
+    def _descer(self, indice):
+        tamanho = len(self.elementos)
+
+        while True:
+            menor = indice
+            esquerda = self._esquerda(indice)
+            direita = self._direita(indice)
+
+            if esquerda < tamanho and self._menor(
+                self.elementos[esquerda],
+                self.elementos[menor]
+            ):
+                menor = esquerda
+
+            if direita < tamanho and self._menor(
+                self.elementos[direita],
+                self.elementos[menor]
+            ):
+                menor = direita
+
+            if menor == indice:
+                break
+
+            self.elementos[indice], self.elementos[menor] = (
+                self.elementos[menor], self.elementos[indice]
+            )
+
+            indice = menor
