@@ -20,4 +20,42 @@ class ArvoreRubroNegra:
         self.nil.pai = self.nil
         self.raiz = self.nil
 
-        
+    # Rotação à esquerda #
+    def _rotacao_esquerda(self, no):
+        nova_raiz = no.direita
+        no.direita = nova_raiz.esquerda
+
+        if nova_raiz.esquerda is not self.nil:
+            nova_raiz.esquerda.pai = no
+
+        nova_raiz.pai = no.pai
+
+        if no.pai is self.nil:
+            self.raiz = nova_raiz
+        elif no is no.pai.esquerda:
+            no.pai.esquerda = nova_raiz
+        else:
+            no.pai.direita = nova_raiz
+
+        nova_raiz.esquerda = no
+        no.pai = nova_raiz
+
+    # Rotação à direita #
+    def _rotacao_direita(self, no):
+        nova_raiz = no.esquerda
+        no.esquerda = nova_raiz.direita
+
+        if nova_raiz.direita is not self.nil:
+            nova_raiz.direita.pai = no
+
+        nova_raiz.pai = no.pai
+
+        if no.pai is self.nil:
+            self.raiz = nova_raiz
+        elif no is no.pai.direita:
+            no.pai.direita = nova_raiz
+        else:
+            no.pai.esquerda = nova_raiz
+
+        nova_raiz.direita = no
+        no.pai = nova_raiz
