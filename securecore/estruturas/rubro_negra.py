@@ -89,4 +89,52 @@ class ArvoreRubroNegra:
         else:
             pai.direita = novo
 
+        self._corrigir_insercao(novo)
+
+    # Balanceamento após a inserção
+    def _corrigir_insercao(self, no):
+        while no.pai.cor == VERMELHO:
+
+            if no.pai is no.pai.pai.esquerda:
+                tio = no.pai.pai.direita
+
+                # Caso 1: tio vermelho
+                if tio.cor == VERMELHO:
+                    no.pai.cor = PRETO
+                    tio.cor = PRETO
+                    no.pai.pai.cor = VERMELHO
+                    no = no.pai.pai
+
+                else:
+                    # Caso 2: formação triangular
+                    if no is no.pai.direita:
+                        no = no.pai
+                        self._rotacao_esquerda(no)
+
+                    # Caso 3: formação linear
+                    no.pai.cor = PRETO
+                    no.pai.pai.cor = VERMELHO
+                    self._rotacao_direita(no.pai.pai)
+
+            else:
+                tio = no.pai.pai.esquerda
+
+                # Caso 1 espelhado
+                if tio.cor == VERMELHO:
+                    no.pai.cor = PRETO
+                    tio.cor = PRETO
+                    no.pai.pai.cor = VERMELHO
+                    no = no.pai.pai
+
+                else:
+                    # Caso 2 espelhado
+                    if no is no.pai.esquerda:
+                        no = no.pai
+                        self._rotacao_direita(no)
+
+                    # Caso 3 espelhado
+                    no.pai.cor = PRETO
+                    no.pai.pai.cor = VERMELHO
+                    self._rotacao_esquerda(no.pai.pai)
+
         self.raiz.cor = PRETO
