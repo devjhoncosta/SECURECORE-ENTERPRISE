@@ -187,3 +187,38 @@ class ArvoreRubroNegra:
             self._consultar_intervalo(
                 no.direita, inicio, fim, resultado
             )
+
+    # Validação das propriedades da Rubro-Negra #
+    def validar_propriedades(self):
+        if self.nil.cor != PRETO:
+            return False
+
+        if self.raiz.cor != PRETO:
+            return False
+
+        return self._validar_propriedades(self.raiz) != -1
+
+    def _validar_propriedades(self, no):
+        if no is self.nil:
+            return 1
+
+        if no.cor not in (VERMELHO, PRETO):
+            return -1
+
+        if no.cor == VERMELHO:
+            if no.esquerda.cor == VERMELHO:
+                return -1
+
+            if no.direita.cor == VERMELHO:
+                return -1
+
+        esquerda = self._validar_propriedades(no.esquerda)
+        direita = self._validar_propriedades(no.direita)
+
+        if esquerda == -1 or direita == -1:
+            return -1
+
+        if esquerda != direita:
+            return -1
+
+        return esquerda + (1 if no.cor == PRETO else 0)
