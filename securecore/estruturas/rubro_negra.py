@@ -138,3 +138,29 @@ class ArvoreRubroNegra:
                     self._rotacao_esquerda(no.pai.pai)
 
         self.raiz.cor = PRETO
+
+    # Busca de um registro pelo ID #
+    def buscar(self, chave):
+        atual = self.raiz
+
+        while atual is not self.nil:
+            if chave == atual.chave:
+                return atual
+            elif chave < atual.chave:
+                atual = atual.esquerda
+            else:
+                atual = atual.direita
+
+        return None
+    
+    # Listagem dos registros em ordem #
+    def em_ordem(self):
+        resultado = []
+        self._em_ordem(self.raiz, resultado)
+        return resultado
+
+    def _em_ordem(self, no, resultado):
+        if no is not self.nil:
+            self._em_ordem(no.esquerda, resultado)
+            resultado.append(no.dados)
+            self._em_ordem(no.direita, resultado)
