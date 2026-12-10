@@ -89,7 +89,7 @@ class TabelaHash:
         indice, encontrado = self._localizar(codigo)
 
         if encontrado:
-            return self.tabela[indice]
+            return self.tabela[indice].copy()
 
         return None
     
