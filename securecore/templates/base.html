@@ -6,13 +6,61 @@
 
     <title>{% block titulo %}SecureCore Enterprise{% endblock %}</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-    {% block conteudo %}
-    {% endblock %}
+    <div class="app-container">
+
+        <aside class="sidebar">
+
+            <div class="marca">
+                <h2>Secure<span>Core</span></h2>
+                <p>Enterprise</p>
+            </div>
+
+            <nav class="menu">
+                <button class="menu-item ativo" data-secao="criptografia">
+                    Criptografia
+                </button>
+
+                <button class="menu-item" data-secao="simulacao">
+                    Simulação AVL
+                </button>
+
+                <button class="menu-item" data-secao="fila">
+                    Fila de prioridades
+                </button>
+
+                <button class="menu-item" data-secao="filiais">
+                    Filiais
+                </button>
+
+                <button class="menu-item" data-secao="historico">
+                    Histórico
+                </button>
+            </nav>
+
+            <div class="sidebar-rodape">
+                <span class="indicador-status"></span>
+                SecureCore Enterprise
+            </div>
+
+        </aside>
+
+        <main class="conteudo-principal">
+            {% block conteudo %}
+            {% endblock %}
+        </main>
+
+    </div>
 
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
 </body>
 </html>
