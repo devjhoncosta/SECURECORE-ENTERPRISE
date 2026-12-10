@@ -16,6 +16,9 @@ class SistemaSecureCore:
 
     # Cadastro e atualização de filiais #
     def cadastrar_filial(self, codigo, nome, seed):
+        if not isinstance(codigo, str) or not codigo.strip():
+            raise ValueError("Código da filial inválido.")
+
         filial = self.filiais.buscar(codigo)
 
         if filial is not None:
