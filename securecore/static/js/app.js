@@ -601,3 +601,131 @@ selecionar("btn-processar-todas").addEventListener("click", () => {
 
 // Carregamento inicial da fila //
 carregarFila();
+
+// Carregamento do histórico //
+async function carregarHistorico(filtrar = false) {
+    try {
+        let url = "/api/historico";
+
+        if (filtrar) {
+            const inicio = selecionar("historico-inicio").value;
+            const fim = selecionar("historico-fim").value;
+
+            const parametros = new URLSearchParams();
+
+            if (inicio) parametros.set("de", inicio);
+            if (fim) parametros.set("ate", fim);
+
+            url += `?${parametros.toString()}`;
+        }
+
+        const historico = await requisicao(url);
+        const tabela = selecionar("tabela-historico");
+
+        tabela.replaceChildren();
+
+        if (historico.length === 0) {
+            const linha = tabela.insertRow();
+            const celula = linha.insertCell();
+
+            celula.colSpan = 7;
+            celula.textContent = "Nenhum registro encontrado.";
+
+            return;
+        }
+
+        historico.forEach(registro => {
+            const linha = tabela.insertRow();
+
+            linha.insertCell().textContent = registro.id;
+            linha.insertCell().textContent = registro.data_hora;
+            linha.insertCell().textContent = registro.filial;
+            linha.insertCell().textContent = registro.modo;
+            linha.insertCell().textContent = registro.texto;
+            linha.insertCell().textContent = registro.resultado;
+
+            const acoes = linha.insertCell();
+
+            const visualizar = document.createElement("button");
+            visualizar.textContent = "Visualizar";
+
+            visualizar.addEventListener("click", () => {
+                visualizarRegistro(registro.id);
+            });
+
+            acoes.appendChild(visualizar);
+
+            ["txt", "bat"].forEach(formato => {
+                const botao = document.createElement("button");
+
+                botao.textContent = formato.toUpperCase();
+
+                botao.addEventListener("click", () => {
+                    window.location.href =
+                        `/api/historico/${registro.id}/exportar?formato=${formato}`;
+                });
+
+                acoes.appendChild(botao);
+            });
+        });
+
+    } catch (erro) {
+        notificar(erro.message, true);
+    }
+}
+
+
+// Visualização de um registro //
+async function visualizarRegistro(id) {
+    try {
+        const registro = await requisicao(`/api/historico/${id}`);
+
+        ultimoRegistro = registro;
+        modoAtual = registro.modo;
+
+        mensagem.value = registro.texto;
+        resultado.value = registro.resultado;
+
+        selecionar("info-operacao").textContent =
+            `${registro.modo === "cifrar" ? "Cifragem" : "Decifragem"} | ` +
+            `${registro.filial} | ${registro.data_hora}`;
+
+        atualizarContador();
+
+        abrirSecao("criptografia");
+
+        notificar(`Registro ${id} carregado com sucesso.`);
+
+    } catch (erro) {
+        notificar(erro.message, true);
+    }
+}
+
+
+// Filtro do histórico //
+selecionar("btn-filtrar-historico").addEventListener("click", () => {
+    carregarHistorico(true);
+});
+
+
+// Limpeza do filtro //
+selecionar("btn-limpar-filtro").addEventListener("click", () => {
+    selecionar("historico-inicio").value = "";
+    selecionar("historico-fim").value = "";
+
+    carregarHistorico();
+});
+
+
+// Atualização ao acessar o histórico //
+document.querySelectorAll(".menu-item").forEach(botao => {
+    if (botao.dataset.secao === "historico") {
+        botao.addEventListener("click", () => {
+            carregarHistorico();
+        });
+    }
+});
+
+
+// Carregamento inicial do histórico //
+carregarHistorico();
