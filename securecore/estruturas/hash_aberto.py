@@ -79,3 +79,19 @@ class TabelaHash:
             return self.tabela[indice]
 
         return None
+    
+    # Remoção de uma filial #
+    def remover(self, codigo):
+        if codigo == "MATRIZ":
+            raise ValueError("A filial MATRIZ não pode ser removida.")
+
+        indice, encontrado = self._localizar(codigo)
+
+        if not encontrado:
+            return False
+
+        self.tabela[indice] = None
+        self.estados[indice] = REMOVIDO
+        self.quantidade -= 1
+
+        return True
