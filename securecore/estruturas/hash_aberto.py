@@ -18,3 +18,55 @@ class TabelaHash:
             valor = (valor * 31 + ord(caractere)) % self.capacidade
 
         return valor
+    
+    # Localiza uma posição para a chave
+    def _localizar(self, codigo):
+        indice = self._hash(codigo)
+        primeiro_removido = None
+
+        for _ in range(self.capacidade):
+            estado = self.estados[indice]
+
+            if estado == VAZIO:
+                if primeiro_removido is not None:
+                    return primeiro_removido, False
+
+                return indice, False
+
+            if estado == REMOVIDO:
+                if primeiro_removido is None:
+                    primeiro_removido = indice
+
+            elif self.tabela[indice]["codigo"] == codigo:
+                return indice, True
+
+            indice = (indice + 1) % self.capacidade
+
+        return primeiro_removido, False
+
+    # Inserção e atualização de filiais
+    def inserir(self, codigo, nome, seed):
+        if not isinstance(codigo, str) or not codigo.strip():
+            raise ValueError("Código da filial inválido.")
+
+        if not isinstance(nome, str) or not nome.strip():
+            raise ValueError("Nome da filial inválido.")
+
+        if type(seed) is not int or not 1 <= seed <= 10006:
+            raise ValueError("A seed deve estar entre 1 e 10006.")
+
+        indice, encontrado = self._localizar(codigo)
+
+        if indice is None:
+            raise ValueError("Tabela Hash cheia.")
+
+        self.tabela[indice] = {
+            "codigo": codigo,
+            "nome": nome,
+            "seed": seed
+        }
+
+        self.estados[indice] = OCUPADO
+
+        if not encontrado:
+            self.quantidade += 1
