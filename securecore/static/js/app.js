@@ -202,3 +202,111 @@ async function atualizarIndicadores() {
 
 // Carregamento inicial //
 atualizarIndicadores();
+
+// Importação de arquivos //
+selecionar("btn-importar").addEventListener("click", () => {
+    selecionar("arquivo").click();
+});
+
+selecionar("arquivo").addEventListener("change", async () => {
+    const campo = selecionar("arquivo");
+    const arquivo = campo.files[0];
+
+    if (!arquivo) return;
+
+    const dados = new FormData();
+    dados.append("arquivo", arquivo);
+
+    try {
+        const retorno = await requisicao(
+            "/api/importar",
+            "POST",
+            dados
+        );
+
+        mensagem.value = retorno.texto;
+        modoAtual = "decifrar";
+
+        atualizarContador();
+
+        notificar("Arquivo importado com sucesso.");
+
+    } catch (erro) {
+        notificar(erro.message, true);
+
+    } finally {
+        campo.value = "";
+    }
+});
+
+
+// Cópia do resultado //
+selecionar("btn-copiar").addEventListener("click", async () => {
+    if (!resultado.value) {
+        notificar("Nenhum resultado disponível.", true);
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(resultado.value);
+
+        notificar("Resultado copiado com sucesso.");
+
+    } catch {
+        notificar("Não foi possível copiar o resultado.", true);
+    }
+});
+
+
+// Exportação de arquivos //
+function exportarResultado(formato) {
+    if (!ultimoRegistro) {
+        notificar("Realize uma operação primeiro.", true);
+        return;
+    }
+
+    const id = ultimoRegistro.id;
+
+    window.location.href =
+        `/api/historico/${id}/exportar?formato=${formato}`;
+}
+
+selecionar("btn-exportar-txt").addEventListener("click", () => {
+    exportarResultado("txt");
+});
+
+selecionar("btn-exportar-bat").addEventListener("click", () => {
+    exportarResultado("bat");
+});
+
+
+// Compartilhamento por WhatsApp //
+selecionar("btn-whatsapp").addEventListener("click", () => {
+    if (!resultado.value) {
+        notificar("Nenhum resultado disponível.", true);
+        return;
+    }
+
+    const texto = encodeURIComponent(resultado.value);
+
+    window.open(
+        `https://wa.me/?text=${texto}`,
+        "_blank",
+        "noopener,noreferrer"
+    );
+});
+
+
+// Compartilhamento por e-mail //
+selecionar("btn-email").addEventListener("click", () => {
+    if (!resultado.value) {
+        notificar("Nenhum resultado disponível.", true);
+        return;
+    }
+
+    const assunto = encodeURIComponent("SecureCore Enterprise");
+    const texto = encodeURIComponent(resultado.value);
+
+    window.location.href =
+        `mailto:?subject=${assunto}&body=${texto}`;
+});
