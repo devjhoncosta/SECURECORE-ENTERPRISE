@@ -28,10 +28,13 @@ class SistemaSecureCore:
 
     # Consulta de uma filial #
     def buscar_filial(self, codigo):
+        if not isinstance(codigo, str) or not codigo.strip():
+            raise ValueError("Código da filial inválido.")
+
         filial = self.filiais.buscar(codigo)
 
         if filial is None:
-            raise ValueError("Filial não encontrada.")
+            raise LookupError("Filial não encontrada.")
 
         return filial
 
