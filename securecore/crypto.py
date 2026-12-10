@@ -22,3 +22,27 @@ def gerar_chaves(tamanho, seed):
         arvore.inserir(chave)
 
     return arvore
+
+# Cifragem da mensagem #
+def cifrar(texto, seed):
+    arvore = gerar_chaves(len(texto), seed)
+
+    chaves_pre = arvore.pre_ordem()
+    chaves_pos = arvore.pos_ordem()
+
+    caracteres_cifrados = []
+
+    for i, caractere in enumerate(texto):
+        deslocamento = (chaves_pre[i] + chaves_pos[i]) % 256
+
+        codigo = (ord(caractere) + deslocamento) % MODULO_UNICODE
+
+        caracteres_cifrados.append(chr(codigo))
+
+    mensagem_cifrada = "".join(caracteres_cifrados)
+
+    resultado = base64.b64encode(
+        mensagem_cifrada.encode("utf-8")
+    ).decode("ascii")
+
+    return resultado
