@@ -1,10 +1,414 @@
 {% extends "base.html" %}
 
-{% block titulo %}SecureCore Enterprise - Início{% endblock %}
+{% block titulo %}SecureCore Enterprise{% endblock %}
 
 {% block conteudo %}
 
-    <h1>SecureCore Enterprise</h1>
-    <p>Sistema de gestão e segurança empresarial.</p>
+<!-- Criptografia -->
+<section id="sec-criptografia" class="secao ativa">
+
+    <header class="cabecalho">
+        <h1>Criptografia de mensagens</h1>
+        <p>Processe e gerencie suas mensagens empresariais.</p>
+    </header>
+
+    <div class="grid-criptografia">
+
+        <article class="card card-mensagem">
+
+            <h2>Nova mensagem</h2>
+
+            <label for="mensagem">Mensagem</label>
+
+            <textarea id="mensagem"
+                placeholder="Digite sua mensagem..."></textarea>
+
+            <div class="contador">
+                <span id="contador-caracteres">0</span>/100 caracteres
+            </div>
+
+            <div class="acoes">
+                <button id="btn-colar">Colar</button>
+                <button id="btn-importar">Importar arquivo</button>
+                <button id="btn-limpar">Limpar</button>
+
+                <input type="file" id="arquivo"
+                    accept=".txt,.bat" hidden>
+            </div>
+
+            <div class="campos">
+
+                <div class="campo">
+                    <label for="filial">Filial</label>
+                    <select id="filial">
+                        <option value="MATRIZ">MATRIZ</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="prioridade">Prioridade</label>
+                    <select id="prioridade">
+                        <option value="1">1 - Urgente</option>
+                        <option value="2">2 - Alta</option>
+                        <option value="3" selected>3 - Normal</option>
+                        <option value="4">4 - Baixa</option>
+                        <option value="5">5 - Muito baixa</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="acoes">
+                <button id="btn-cifrar" class="btn-primario">
+                    Cifrar
+                </button>
+
+                <button id="btn-decifrar" class="btn-secundario">
+                    Decifrar
+                </button>
+            </div>
+
+            <div class="acoes">
+                <button id="btn-simular">Simular operação</button>
+                <button id="btn-adicionar-fila">Adicionar à fila</button>
+            </div>
+
+        </article>
+
+        <div class="indicadores">
+
+            <article class="card indicador">
+                <h3>Operações realizadas</h3>
+                <strong id="total-operacoes">0</strong>
+            </article>
+
+            <article class="card indicador">
+                <h3>Mensagens na fila</h3>
+                <strong id="total-fila">0</strong>
+            </article>
+
+            <article class="card indicador">
+                <h3>Filiais cadastradas</h3>
+                <strong id="total-filiais">1</strong>
+            </article>
+
+        </div>
+
+        <article class="card card-resultado">
+
+            <h2>Resultado da operação</h2>
+
+            <p id="info-operacao">Nenhuma operação realizada.</p>
+
+            <textarea id="resultado"
+                placeholder="Aguardando processamento..."
+                readonly></textarea>
+
+            <div class="acoes">
+                <button id="btn-copiar">Copiar</button>
+                <button id="btn-exportar-txt">Exportar TXT</button>
+                <button id="btn-exportar-bat">Exportar BAT</button>
+                <button id="btn-whatsapp">WhatsApp</button>
+                <button id="btn-email">E-mail</button>
+            </div>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<!-- Simulação AVL -->
+<section id="sec-simulacao" class="secao" hidden>
+
+    <header class="cabecalho">
+        <h1>Simulação AVL</h1>
+        <p>Acompanhe cada etapa da geração das chaves.</p>
+    </header>
+
+    <article class="card">
+
+        <h2>Etapas da mensagem</h2>
+
+        <div id="caracteres-simulacao"></div>
+
+        <div class="acoes">
+            <button id="btn-anterior">Anterior</button>
+            <button id="btn-proximo">Próximo</button>
+            <button id="btn-automatico">Automático</button>
+            <button id="btn-pausar">Pausar</button>
+            <button id="btn-reiniciar">Reiniciar</button>
+        </div>
+
+        <p id="contador-etapas">Etapa 0 de 0</p>
+
+    </article>
+
+    <div class="grid-simulacao">
+
+        <article class="card">
+
+            <h2>Árvore AVL</h2>
+
+            <div class="acoes">
+                <button id="btn-zoom-mais">+</button>
+                <button id="btn-zoom-menos">-</button>
+                <button id="btn-centralizar">Centralizar</button>
+            </div>
+
+            <div id="container-arvore">
+                <svg id="arvore-avl"
+                    width="100%" height="400"
+                    aria-label="Visualização da árvore AVL">
+                </svg>
+            </div>
+
+            <div class="legenda-arvore">
+                <span>Raiz</span>
+                <span>Nó atual</span>
+                <span>Nós processados</span>
+            </div>
+
+        </article>
+
+        <article class="card">
+
+            <h2>Detalhes do processamento</h2>
+
+            <div id="detalhes-simulacao">
+                Nenhuma simulação iniciada.
+            </div>
+
+            <h3>Rotações</h3>
+            <div id="rotacoes-avl"></div>
+
+        </article>
+
+    </div>
+
+    <article class="card">
+
+        <h2>Percursos da árvore</h2>
+
+        <h3>Em ordem</h3>
+        <p id="percurso-em-ordem"></p>
+
+        <h3>Pré-ordem</h3>
+        <p id="percurso-pre-ordem"></p>
+
+        <h3>Pós-ordem</h3>
+        <p id="percurso-pos-ordem"></p>
+
+    </article>
+
+</section>
+
+
+<!-- Fila de prioridades -->
+<section id="sec-fila" class="secao" hidden>
+
+    <header class="cabecalho">
+        <h1>Fila de prioridades</h1>
+        <p>Gerencie as mensagens pendentes de processamento.</p>
+    </header>
+
+    <article class="card">
+
+        <h2>Mensagens pendentes</h2>
+
+        <div class="acoes">
+            <button id="btn-processar-proxima" class="btn-primario">
+                Processar próxima
+            </button>
+
+            <button id="btn-processar-todas">
+                Processar todas
+            </button>
+        </div>
+
+        <div class="tabela-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Posição</th>
+                        <th>Mensagem</th>
+                        <th>Filial</th>
+                        <th>Operação</th>
+                        <th>Prioridade</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tabela-fila"></tbody>
+            </table>
+
+        </div>
+
+    </article>
+
+    <article class="card">
+        <h2>Vetor do Heap mínimo</h2>
+        <div id="visualizacao-heap"></div>
+    </article>
+
+</section>
+
+
+<!-- Filiais -->
+<section id="sec-filiais" class="secao" hidden>
+
+    <header class="cabecalho">
+        <h1>Gerenciamento de filiais</h1>
+        <p>Cadastre e gerencie as unidades empresariais.</p>
+    </header>
+
+    <article class="card">
+
+        <h2>Cadastrar ou atualizar filial</h2>
+
+        <form id="form-filial">
+
+            <div class="campos">
+
+                <div class="campo">
+                    <label for="codigo-filial">Código</label>
+                    <input type="text" id="codigo-filial"
+                        placeholder="RJ01" required>
+                </div>
+
+                <div class="campo">
+                    <label for="nome-filial">Nome</label>
+                    <input type="text" id="nome-filial"
+                        placeholder="Rio de Janeiro" required>
+                </div>
+
+                <div class="campo">
+                    <label for="seed-filial">Seed</label>
+                    <input type="number" id="seed-filial"
+                        min="1" max="10006" required>
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn-primario">
+                Salvar filial
+            </button>
+
+        </form>
+
+    </article>
+
+    <article class="card">
+
+        <h2>Filiais cadastradas</h2>
+
+        <div class="tabela-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nome</th>
+                        <th>Seed</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tabela-filiais"></tbody>
+            </table>
+
+        </div>
+
+    </article>
+
+    <article class="card">
+
+        <h2>Visualização da Tabela Hash</h2>
+
+        <p id="info-hash"></p>
+
+        <div id="visualizacao-hash"></div>
+
+        <div class="legenda-hash">
+            <span>Vazio</span>
+            <span>Ocupado</span>
+            <span>Removido</span>
+        </div>
+
+    </article>
+
+</section>
+
+
+<!-- Histórico -->
+<section id="sec-historico" class="secao" hidden>
+
+    <header class="cabecalho">
+        <h1>Histórico de operações</h1>
+        <p>Consulte as mensagens processadas pelo sistema.</p>
+    </header>
+
+    <article class="card">
+
+        <h2>Filtrar registros</h2>
+
+        <div class="campos">
+
+            <div class="campo">
+                <label for="historico-inicio">ID inicial</label>
+                <input type="number" id="historico-inicio"
+                    min="1" placeholder="1">
+            </div>
+
+            <div class="campo">
+                <label for="historico-fim">ID final</label>
+                <input type="number" id="historico-fim"
+                    min="1" placeholder="10">
+            </div>
+
+        </div>
+
+        <div class="acoes">
+            <button id="btn-filtrar-historico" class="btn-primario">
+                Filtrar
+            </button>
+
+            <button id="btn-limpar-filtro">Limpar filtro</button>
+        </div>
+
+    </article>
+
+    <article class="card">
+
+        <h2>Registros de operações</h2>
+
+        <div class="tabela-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Data e hora</th>
+                        <th>Filial</th>
+                        <th>Operação</th>
+                        <th>Mensagem</th>
+                        <th>Resultado</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tabela-historico"></tbody>
+            </table>
+
+        </div>
+
+    </article>
+
+</section>
+
+
+<!-- Notificações -->
+<div id="notificacao" role="status" aria-live="polite" hidden></div>
 
 {% endblock %}
