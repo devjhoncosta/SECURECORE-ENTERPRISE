@@ -57,6 +57,11 @@ class TabelaHash:
 
         indice, encontrado = self._localizar(codigo)
 
+        if not encontrado:
+            if (self.quantidade + 1) / self.capacidade > 0.7:
+                self._redimensionar()
+                indice, encontrado = self._localizar(codigo)
+
         if indice is None:
             raise ValueError("Tabela Hash cheia.")
 
@@ -95,3 +100,27 @@ class TabelaHash:
         self.quantidade -= 1
 
         return True
+    
+    # Calcula o fator de carga #
+    def fator_carga(self):
+        return self.quantidade / self.capacidade
+    
+    # Redimensionamento da tabela #
+    def _redimensionar(self):
+        tabela_antiga = self.tabela
+        estados_antigos = self.estados
+
+        self.capacidade = self.capacidade * 2 + 1
+        self.quantidade = 0
+        self.tabela = [None] * self.capacidade
+        self.estados = [VAZIO] * self.capacidade
+
+        for indice, estado in enumerate(estados_antigos):
+            if estado == OCUPADO:
+                filial = tabela_antiga[indice]
+
+                self.inserir(
+                    filial["codigo"],
+                    filial["nome"],
+                    filial["seed"]
+                )
