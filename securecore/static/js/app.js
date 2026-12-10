@@ -114,3 +114,91 @@ selecionar("btn-colar").addEventListener("click", async () => {
         notificar("Não foi possível acessar a área de transferência.", true);
     }
 });
+
+// Processamento de mensagens
+async function processarMensagem(modo) {
+    modoAtual = modo;
+    atualizarContador();
+
+    const texto = mensagem.value;
+    const filial = selecionar("filial").value;
+
+    if (!texto.trim()) {
+        notificar("Digite uma mensagem.", true);
+        return;
+    }
+
+    if (modo === "cifrar" && Array.from(texto).length > 100) {
+        notificar("A mensagem deve ter até 100 caracteres.", true);
+        return;
+    }
+
+    const dados = {
+        texto: texto,
+        modo: modo,
+        filial: filial
+    };
+
+    selecionar("btn-cifrar").disabled = true;
+    selecionar("btn-decifrar").disabled = true;
+
+    try {
+        const registro = await requisicao(
+            "/api/processar",
+            "POST",
+            dados
+        );
+
+        ultimoRegistro = registro;
+
+        resultado.value = registro.resultado;
+
+        selecionar("info-operacao").textContent =
+            `${registro.modo === "cifrar" ? "Cifragem" : "Decifragem"} | ` +
+            `${registro.filial} | ${registro.data_hora}`;
+
+        notificar("Mensagem processada com sucesso.");
+
+        await atualizarIndicadores();
+
+    } catch (erro) {
+        notificar(erro.message, true);
+
+    } finally {
+        selecionar("btn-cifrar").disabled = false;
+        selecionar("btn-decifrar").disabled = false;
+    }
+}
+
+
+// Eventos de criptografia //
+selecionar("btn-cifrar").addEventListener("click", () => {
+    processarMensagem("cifrar");
+});
+
+selecionar("btn-decifrar").addEventListener("click", () => {
+    processarMensagem("decifrar");
+});
+
+
+// Atualização dos indicadores // 
+async function atualizarIndicadores() {
+    try {
+        const [historico, fila, filiais] = await Promise.all([
+            requisicao("/api/historico"),
+            requisicao("/api/fila"),
+            requisicao("/api/filiais")
+        ]);
+
+        selecionar("total-operacoes").textContent = historico.length;
+        selecionar("total-fila").textContent = fila.length;
+        selecionar("total-filiais").textContent = filiais.length;
+
+    } catch (erro) {
+        notificar(erro.message, true);
+    }
+}
+
+
+// Carregamento inicial //
+atualizarIndicadores();
