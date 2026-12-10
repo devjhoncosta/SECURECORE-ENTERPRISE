@@ -310,3 +310,162 @@ selecionar("btn-email").addEventListener("click", () => {
     window.location.href =
         `mailto:?subject=${assunto}&body=${texto}`;
 });
+
+// Carregamento das filiais //
+async function carregarFiliais() {
+    try {
+        const filiais = await requisicao("/api/filiais");
+
+        const tabela = selecionar("tabela-filiais");
+        const campo = selecionar("filial");
+        const filialSelecionada = campo.value;
+
+        tabela.replaceChildren();
+        campo.replaceChildren();
+
+        filiais.forEach(filial => {
+            const opcao = document.createElement("option");
+
+            opcao.value = filial.codigo;
+            opcao.textContent = filial.nome;
+
+            campo.appendChild(opcao);
+
+            const linha = tabela.insertRow();
+
+            linha.insertCell().textContent = filial.codigo;
+            linha.insertCell().textContent = filial.nome;
+            linha.insertCell().textContent = filial.seed;
+
+            const acoes = linha.insertCell();
+
+            const editar = document.createElement("button");
+            editar.textContent = "Editar";
+
+            editar.addEventListener("click", () => {
+                selecionar("codigo-filial").value = filial.codigo;
+                selecionar("nome-filial").value = filial.nome;
+                selecionar("seed-filial").value = filial.seed;
+
+                selecionar("form-filial").scrollIntoView({
+                    behavior: "smooth"
+                });
+            });
+
+            acoes.appendChild(editar);
+
+            const remover = document.createElement("button");
+
+            remover.textContent = "Remover";
+            remover.className = "btn-perigo";
+            remover.disabled = filial.codigo === "MATRIZ";
+
+            remover.addEventListener("click", () => {
+                removerFilial(filial.codigo);
+            });
+
+            acoes.appendChild(remover);
+        });
+
+        if (filiais.some(f => f.codigo === filialSelecionada)) {
+            campo.value = filialSelecionada;
+        } else {
+            campo.value = "MATRIZ";
+        }
+
+        selecionar("total-filiais").textContent = filiais.length;
+
+        await carregarHash();
+
+    } catch (erro) {
+        notificar(erro.message, true);
+    }
+}
+
+
+// Cadastro e atualização de filiais //
+selecionar("form-filial").addEventListener("submit", async evento => {
+    evento.preventDefault();
+
+    const dados = {
+        codigo: selecionar("codigo-filial").value.trim().toUpperCase(),
+        nome: selecionar("nome-filial").value.trim(),
+        seed: Number(selecionar("seed-filial").value)
+    };
+
+    try {
+        await requisicao("/api/filiais", "POST", dados);
+
+        evento.target.reset();
+
+        notificar("Filial salva com sucesso.");
+
+        await carregarFiliais();
+
+    } catch (erro) {
+        notificar(erro.message, true);
+    }
+});
+
+
+// Remoção de filiais //
+async function removerFilial(codigo) {
+    if (!confirm(`Deseja remover a filial ${codigo}?`)) {
+        return;
+    }
+
+    try {
+        await requisicao(
+            `/api/filiais/${encodeURIComponent(codigo)}`,
+            "DELETE"
+        );
+
+        notificar("Filial removida com sucesso.");
+
+        await carregarFiliais();
+
+    } catch (erro) {
+        notificar(erro.message, true);
+    }
+}
+
+
+// Visualização da tabela hash //
+async function carregarHash() {
+    const dados = await requisicao("/api/filiais/hash");
+
+    const container = selecionar("visualizacao-hash");
+
+    container.replaceChildren();
+
+    selecionar("info-hash").textContent =
+        `Capacidade: ${dados.capacidade} | ` +
+        `Ocupados: ${dados.quantidade} | ` +
+        `Fator de carga: ${(dados.fator_carga * 100).toFixed(2)}%`;
+
+    dados.posicoes.forEach(posicao => {
+        const card = document.createElement("div");
+
+        card.className = `posicao-hash ${posicao.estado}`;
+
+        const indice = document.createElement("strong");
+        indice.textContent = posicao.indice;
+
+        const estado = document.createElement("p");
+        estado.textContent = posicao.estado;
+
+        const codigo = document.createElement("span");
+
+        codigo.textContent = posicao.filial
+            ? posicao.filial.codigo
+            : "";
+
+        card.append(indice, estado, codigo);
+
+        container.appendChild(card);
+    });
+}
+
+
+// Carregamento inicial das filiais //
+carregarFiliais();

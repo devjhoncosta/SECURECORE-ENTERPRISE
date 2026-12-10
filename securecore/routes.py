@@ -248,3 +248,8 @@ def importar_arquivo():
 
     except ValueError as erro:
         return jsonify({"erro": str(erro)}), 400
+    
+    # Visualização da tabela hash #
+@rotas.route("/api/filiais/hash", methods=["GET"])
+def visualizar_hash():
+    return jsonify(sistema.visualizar_hash()), 200

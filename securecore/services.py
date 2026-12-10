@@ -172,3 +172,25 @@ class SistemaSecureCore:
         filial = self.buscar_filial(codigo_filial)
 
         return simular(texto, filial["seed"], modo)
+    
+    # Visualização da tabela hash #
+    def visualizar_hash(self):
+        estados = {
+            0: "vazio",
+            1: "ocupado",
+            2: "removido"
+        }
+
+        return {
+            "capacidade": self.filiais.capacidade,
+            "quantidade": self.filiais.quantidade,
+            "fator_carga": self.filiais.fator_carga(),
+            "posicoes": [
+                {
+                    "indice": indice,
+                    "estado": estados[estado],
+                    "filial": self.filiais.tabela[indice]
+                }
+                for indice, estado in enumerate(self.filiais.estados)
+            ]
+        }
