@@ -70,3 +70,12 @@ class TabelaHash:
 
         if not encontrado:
             self.quantidade += 1
+
+    # Busca de uma filial pelo código #
+    def buscar(self, codigo):
+        indice, encontrado = self._localizar(codigo)
+
+        if encontrado:
+            return self.tabela[indice]
+
+        return None
