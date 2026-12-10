@@ -9,3 +9,12 @@ class TabelaHash:
         self.quantidade = 0
         self.tabela = [None] * capacidade
         self.estados = [VAZIO] * capacidade
+
+    # Calcula o índice de uma chave
+    def _hash(self, codigo):
+        valor = 0
+
+        for caractere in codigo:
+            valor = (valor * 31 + ord(caractere)) % self.capacidade
+
+        return valor
