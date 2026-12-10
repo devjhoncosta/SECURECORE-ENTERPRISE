@@ -163,3 +163,9 @@ class SistemaSecureCore:
                 return True
 
         return False
+    
+    # Simulação do processamento #
+    def simular_mensagem(self, texto, modo, codigo_filial):
+        filial = self.buscar_filial(codigo_filial)
+
+        return simular(texto, filial["seed"], modo)

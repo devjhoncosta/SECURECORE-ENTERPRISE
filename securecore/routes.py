@@ -36,3 +36,25 @@ def processar():
     except LookupError as erro:
         return jsonify({"erro": str(erro)}), 404
     
+# Simulação da criptografia #
+@rotas.route("/api/simular", methods=["POST"])
+def simular_criptografia():
+    dados = request.get_json(silent=True)
+
+    if not isinstance(dados, dict):
+        return jsonify({"erro": "Dados inválidos."}), 400
+
+    try:
+        resultado = sistema.simular_mensagem(
+            dados.get("texto"),
+            dados.get("modo"),
+            dados.get("filial")
+        )
+
+        return jsonify(resultado), 200
+
+    except ValueError as erro:
+        return jsonify({"erro": str(erro)}), 400
+
+    except LookupError as erro:
+        return jsonify({"erro": str(erro)}), 404
