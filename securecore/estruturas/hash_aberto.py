@@ -5,10 +5,15 @@ REMOVIDO = 2
 
 class TabelaHash:
     def __init__(self, capacidade=11):
+        if type(capacidade) is not int or capacidade <= 0:
+            raise ValueError("Capacidade inválida.")
+
         self.capacidade = capacidade
         self.quantidade = 0
         self.tabela = [None] * capacidade
         self.estados = [VAZIO] * capacidade
+
+        self.inserir("MATRIZ", "Matriz", 2026)
 
     # Calcula o índice de uma chave
     def _hash(self, codigo):
@@ -54,6 +59,9 @@ class TabelaHash:
 
         if type(seed) is not int or not 1 <= seed <= 10006:
             raise ValueError("A seed deve estar entre 1 e 10006.")
+        
+        if codigo == "MATRIZ" and seed != 2026:
+            raise ValueError("A seed da MATRIZ deve ser 2026.")
 
         indice, encontrado = self._localizar(codigo)
 
@@ -124,3 +132,13 @@ class TabelaHash:
                     filial["nome"],
                     filial["seed"]
                 )
+
+    # Listagem das filiais cadastradas #
+    def listar(self):
+        filiais = []
+
+        for indice, estado in enumerate(self.estados):
+            if estado == OCUPADO:
+                filiais.append(self.tabela[indice].copy())
+
+        return filiais
