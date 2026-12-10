@@ -729,3 +729,265 @@ document.querySelectorAll(".menu-item").forEach(botao => {
 
 // Carregamento inicial do histórico //
 carregarHistorico();
+
+// Estado da simulação //
+let simulacao = null;
+let etapaAtual = 0;
+let intervaloSimulacao = null;
+
+
+// Inicia uma simulação //
+selecionar("btn-simular").addEventListener("click", async () => {
+    const texto = mensagem.value;
+
+    if (!texto.length) {
+        notificar("Digite uma mensagem.", true);
+        return;
+    }
+
+    const modo = confirm(
+        "Deseja simular a cifragem?\nOK: Cifrar\nCancelar: Decifrar"
+    ) ? "cifrar" : "decifrar";
+
+    const dados = {
+        texto: texto,
+        modo: modo,
+        filial: selecionar("filial").value
+    };
+
+    pausarSimulacao();
+
+    try {
+        simulacao = await requisicao(
+            "/api/simular",
+            "POST",
+            dados
+        );
+
+        etapaAtual = 0;
+
+        abrirSecao("simulacao");
+
+        renderizarEtapa();
+
+        notificar("Simulação iniciada.");
+
+    } catch (erro) {
+        notificar(erro.message, true);
+    }
+});
+
+
+// Renderização da etapa atual //
+function renderizarEtapa() {
+    if (!simulacao) return;
+
+    const etapas = simulacao.etapas;
+    const etapa = etapas[etapaAtual];
+
+    selecionar("contador-etapas").textContent =
+        `Etapa ${etapaAtual + 1} de ${etapas.length}`;
+
+    renderizarCaracteres();
+    renderizarDetalhes(etapa);
+    renderizarPercursos(etapa);
+    renderizarRotacoes(etapa);
+
+    selecionar("btn-anterior").disabled =
+        etapaAtual === 0;
+
+    selecionar("btn-proximo").disabled =
+        etapaAtual === etapas.length - 1;
+}
+
+
+// Caracteres da mensagem //
+function renderizarCaracteres() {
+    const container = selecionar("caracteres-simulacao");
+
+    container.replaceChildren();
+
+    simulacao.etapas.forEach((etapa, indice) => {
+        const elemento = document.createElement("span");
+
+        elemento.className = "caractere";
+
+        elemento.textContent = etapa.caractere === " "
+            ? "␣"
+            : etapa.caractere;
+
+        if (indice < etapaAtual) {
+            elemento.classList.add("processado");
+        }
+
+        if (indice === etapaAtual) {
+            elemento.classList.add("atual");
+        }
+
+        container.appendChild(elemento);
+    });
+}
+
+
+// Detalhes matemáticos //
+function renderizarDetalhes(etapa) {
+    const container = selecionar("detalhes-simulacao");
+
+    container.replaceChildren();
+
+    const detalhes = [
+        ["Operação", simulacao.modo],
+        ["Seed", simulacao.seed],
+        ["Caractere", etapa.caractere],
+        ["Chave inserida", etapa.chave],
+        ["Código original", etapa.codigo_original],
+        ["K_pre", etapa.k_pre],
+        ["K_pos", etapa.k_pos],
+        ["Deslocamento", etapa.deslocamento],
+        ["Código resultante", etapa.codigo_resultante],
+        ["Caractere resultante", etapa.caractere_resultante],
+        ["Altura da AVL", etapa.altura]
+    ];
+
+    detalhes.forEach(([nome, valor]) => {
+        const linha = document.createElement("p");
+
+        const titulo = document.createElement("strong");
+        titulo.textContent = `${nome}: `;
+
+        linha.append(titulo, String(valor));
+
+        container.appendChild(linha);
+    });
+
+    const calculo = document.createElement("p");
+
+    calculo.textContent =
+        `(${etapa.k_pre} + ${etapa.k_pos}) % 256 = ` +
+        etapa.deslocamento;
+
+    container.appendChild(calculo);
+}
+
+
+// Percursos da AVL //
+function renderizarPercursos(etapa) {
+    selecionar("percurso-em-ordem").textContent =
+        etapa.em_ordem.join(" → ");
+
+    selecionar("percurso-pre-ordem").textContent =
+        etapa.pre_ordem.join(" → ");
+
+    selecionar("percurso-pos-ordem").textContent =
+        etapa.pos_ordem.join(" → ");
+}
+
+
+// Rotações da AVL //
+function renderizarRotacoes(etapa) {
+    const container = selecionar("rotacoes-avl");
+
+    container.replaceChildren();
+
+    if (etapa.rotacoes.length === 0) {
+        container.textContent = "Nenhuma rotação nesta etapa.";
+        return;
+    }
+
+    etapa.rotacoes.forEach(rotacao => {
+        const linha = document.createElement("p");
+
+        linha.textContent =
+            `${rotacao.tipo} | Nó: ${rotacao.no} | ` +
+            `Nova raiz: ${rotacao.nova_raiz}`;
+
+        container.appendChild(linha);
+    });
+}
+
+
+// Avança uma etapa //
+function avancarEtapa() {
+    if (!simulacao) return;
+
+    if (etapaAtual < simulacao.etapas.length - 1) {
+        etapaAtual++;
+        renderizarEtapa();
+    }
+
+    if (etapaAtual === simulacao.etapas.length - 1) {
+        pausarSimulacao();
+    }
+}
+
+
+// Retorna uma etapa //
+function voltarEtapa() {
+    if (!simulacao) return;
+
+    pausarSimulacao();
+
+    if (etapaAtual > 0) {
+        etapaAtual--;
+        renderizarEtapa();
+    }
+}
+
+
+// Reprodução automática //
+function iniciarAutomatico() {
+    if (!simulacao) return;
+
+    pausarSimulacao();
+
+    if (etapaAtual === simulacao.etapas.length - 1) {
+        etapaAtual = 0;
+        renderizarEtapa();
+    }
+
+    intervaloSimulacao = setInterval(
+        avancarEtapa,
+        700
+    );
+}
+
+
+// Pausa a reprodução //
+function pausarSimulacao() {
+    clearInterval(intervaloSimulacao);
+    intervaloSimulacao = null;
+}
+
+
+// Reinicia a simulação //
+function reiniciarSimulacao() {
+    if (!simulacao) return;
+
+    pausarSimulacao();
+
+    etapaAtual = 0;
+
+    renderizarEtapa();
+}
+
+
+// Eventos dos controles //
+selecionar("btn-proximo").addEventListener(
+    "click", avancarEtapa
+);
+
+selecionar("btn-anterior").addEventListener(
+    "click", voltarEtapa
+);
+
+selecionar("btn-automatico").addEventListener(
+    "click", iniciarAutomatico
+);
+
+selecionar("btn-pausar").addEventListener(
+    "click", pausarSimulacao
+);
+
+selecionar("btn-reiniciar").addEventListener(
+    "click", reiniciarSimulacao
+);
