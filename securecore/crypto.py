@@ -46,3 +46,29 @@ def cifrar(texto, seed):
     ).decode("ascii")
 
     return resultado
+
+# Decifragem da mensagem #
+def decifrar(texto, seed):
+    try:
+        mensagem_cifrada = base64.b64decode(
+            texto, validate=True
+        ).decode("utf-8")
+
+    except (ValueError, UnicodeError):
+        raise ValueError("Mensagem Base64 inválida.")
+
+    arvore = gerar_chaves(len(mensagem_cifrada), seed)
+
+    chaves_pre = arvore.pre_ordem()
+    chaves_pos = arvore.pos_ordem()
+
+    caracteres_decifrados = []
+
+    for i, caractere in enumerate(mensagem_cifrada):
+        deslocamento = (chaves_pre[i] + chaves_pos[i]) % 256
+
+        codigo = (ord(caractere) - deslocamento) % MODULO_UNICODE
+
+        caracteres_decifrados.append(chr(codigo))
+
+    return "".join(caracteres_decifrados)
