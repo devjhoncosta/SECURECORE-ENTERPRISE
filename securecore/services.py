@@ -93,7 +93,7 @@ class SistemaSecureCore:
         no = self.historico.buscar(id_registro)
 
         if no is None:
-            raise ValueError("Registro não encontrado.")
+            raise LookupError("Registro não encontrado.")
 
         return no.dados
 

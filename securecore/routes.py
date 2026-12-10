@@ -101,3 +101,40 @@ def gerenciar_filial(codigo):
 
     except LookupError as erro:
         return jsonify({"erro": str(erro)}), 404
+    
+# Listagem e filtro do histórico #
+@rotas.route("/api/historico", methods=["GET"])
+def listar_historico():
+    inicio = request.args.get("de")
+    fim = request.args.get("ate")
+
+    try:
+        if inicio is None and fim is None:
+            return jsonify(sistema.listar_historico()), 200
+
+        if inicio is None or fim is None:
+            raise ValueError("Informe o início e o fim do intervalo.")
+
+        inicio = int(inicio)
+        fim = int(fim)
+
+        if inicio < 1 or fim < 1:
+            raise ValueError("Os IDs devem ser positivos.")
+
+        resultado = sistema.consultar_historico(inicio, fim)
+
+        return jsonify(resultado), 200
+
+    except ValueError as erro:
+        return jsonify({"erro": str(erro)}), 400
+
+# Consulta de um registro específico #
+@rotas.route("/api/historico/<int:id_registro>", methods=["GET"])
+def consultar_registro(id_registro):
+    try:
+        registro = sistema.buscar_registro(id_registro)
+
+        return jsonify(registro), 200
+
+    except LookupError as erro:
+        return jsonify({"erro": str(erro)}), 404
