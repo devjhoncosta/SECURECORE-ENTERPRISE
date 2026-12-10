@@ -138,3 +138,51 @@ def consultar_registro(id_registro):
 
     except LookupError as erro:
         return jsonify({"erro": str(erro)}), 404
+    
+# Listagem e cadastro de mensagens na fila #
+@rotas.route("/api/fila", methods=["GET", "POST"])
+def gerenciar_fila():
+    if request.method == "GET":
+        return jsonify(sistema.listar_fila()), 200
+
+    dados = request.get_json(silent=True)
+
+    if not isinstance(dados, dict):
+        return jsonify({"erro": "Dados inválidos."}), 400
+
+    try:
+        mensagem = sistema.adicionar_fila(
+            dados.get("texto"),
+            dados.get("modo"),
+            dados.get("filial"),
+            dados.get("prioridade")
+        )
+
+        return jsonify(mensagem), 200
+
+    except ValueError as erro:
+        return jsonify({"erro": str(erro)}), 400
+
+    except LookupError as erro:
+        return jsonify({"erro": str(erro)}), 404
+
+
+# Processamento das mensagens da fila #
+@rotas.route("/api/fila/processar", methods=["POST"])
+def processar_fila():
+    try:
+        if request.args.get("todos") == "1":
+            return jsonify(sistema.processar_todas()), 200
+
+        resultado = sistema.processar_proxima()
+
+        if resultado is None:
+            return jsonify({"erro": "A fila está vazia."}), 400
+
+        return jsonify(resultado), 200
+
+    except ValueError as erro:
+        return jsonify({"erro": str(erro)}), 400
+
+    except LookupError as erro:
+        return jsonify({"erro": str(erro)}), 404
