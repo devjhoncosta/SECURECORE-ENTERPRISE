@@ -469,3 +469,135 @@ async function carregarHash() {
 
 // Carregamento inicial das filiais //
 carregarFiliais();
+
+
+// Adiciona uma mensagem à fila //
+selecionar("btn-adicionar-fila").addEventListener("click", async () => {
+    const texto = mensagem.value;
+
+    if (!texto.length) {
+        notificar("Digite uma mensagem.", true);
+        return;
+    }
+
+    const modo = confirm(
+        "Deseja cifrar a mensagem?\nOK: Cifrar\nCancelar: Decifrar"
+    ) ? "cifrar" : "decifrar";
+
+    const dados = {
+        texto: texto,
+        modo: modo,
+        filial: selecionar("filial").value,
+        prioridade: Number(selecionar("prioridade").value)
+    };
+
+    try {
+        await requisicao("/api/fila", "POST", dados);
+
+        notificar("Mensagem adicionada à fila.");
+
+        await carregarFila();
+        await atualizarIndicadores();
+
+    } catch (erro) {
+        notificar(erro.message, true);
+    }
+});
+
+
+// Carregamento da fila //
+async function carregarFila() {
+    try {
+        const fila = await requisicao("/api/fila");
+
+        const tabela = selecionar("tabela-fila");
+        const container = selecionar("visualizacao-heap");
+
+        tabela.replaceChildren();
+        container.replaceChildren();
+
+        if (fila.length === 0) {
+            const linha = tabela.insertRow();
+            const celula = linha.insertCell();
+
+            celula.colSpan = 5;
+            celula.textContent = "Nenhuma mensagem pendente.";
+
+            container.textContent = "Heap vazio.";
+
+            return;
+        }
+
+        fila.forEach((elemento, indice) => {
+            const dados = elemento.dados;
+
+            const linha = tabela.insertRow();
+
+            linha.insertCell().textContent = indice;
+            linha.insertCell().textContent = dados.texto;
+            linha.insertCell().textContent = dados.filial;
+            linha.insertCell().textContent = dados.modo;
+            linha.insertCell().textContent = elemento.prioridade;
+
+            const card = document.createElement("div");
+            card.className = "posicao-heap";
+
+            const posicao = document.createElement("span");
+            posicao.textContent = `Índice ${indice}`;
+
+            const prioridade = document.createElement("strong");
+            prioridade.textContent = elemento.prioridade;
+
+            const filial = document.createElement("p");
+            filial.textContent = dados.filial;
+
+            card.append(posicao, prioridade, filial);
+
+            container.appendChild(card);
+        });
+
+    } catch (erro) {
+        notificar(erro.message, true);
+    }
+}
+
+
+// Processamento das mensagens da fila //
+async function processarFila(todas = false) {
+    selecionar("btn-processar-proxima").disabled = true;
+    selecionar("btn-processar-todas").disabled = true;
+
+    try {
+        const url = todas
+            ? "/api/fila/processar?todos=1"
+            : "/api/fila/processar";
+
+        await requisicao(url, "POST");
+
+        notificar("Processamento da fila concluído.");
+
+        await carregarFila();
+        await atualizarIndicadores();
+
+    } catch (erro) {
+        notificar(erro.message, true);
+
+    } finally {
+        selecionar("btn-processar-proxima").disabled = false;
+        selecionar("btn-processar-todas").disabled = false;
+    }
+}
+
+
+// Eventos de processamento //
+selecionar("btn-processar-proxima").addEventListener("click", () => {
+    processarFila();
+});
+
+selecionar("btn-processar-todas").addEventListener("click", () => {
+    processarFila(true);
+});
+
+
+// Carregamento inicial da fila //
+carregarFila();
