@@ -1148,4 +1148,95 @@ function renderizarArvore(etapa) {
 
     svg.appendChild(grupo);
     container.appendChild(svg);
+    atualizarVisualizacaoAVL();
 }
+
+// Controle da visualização da AVL //
+let zoomAVL = 1;
+let deslocamentoX = 0;
+let deslocamentoY = 0;
+
+// Atualiza a posição e o zoom //
+function atualizarVisualizacaoAVL() {
+    const grupo = selecionar("grupo-avl");
+
+    if (!grupo) return;
+
+    grupo.setAttribute(
+        "transform",
+        `translate(${deslocamentoX}, ${deslocamentoY}) scale(${zoomAVL})`
+    );
+}
+
+// Aumenta o zoom //
+selecionar("btn-zoom-mais").addEventListener("click", () => {
+    zoomAVL = Math.min(zoomAVL + 0.2, 3);
+    atualizarVisualizacaoAVL();
+});
+
+// Diminui o zoom //
+selecionar("btn-zoom-menos").addEventListener("click", () => {
+    zoomAVL = Math.max(zoomAVL - 0.2, 0.4);
+    atualizarVisualizacaoAVL();
+});
+
+// Centraliza a árvore //
+selecionar("btn-centralizar").addEventListener("click", () => {
+    zoomAVL = 1;
+    deslocamentoX = 0;
+    deslocamentoY = 0;
+
+    atualizarVisualizacaoAVL();
+});
+
+// Movimentação da árvore com o mouse //
+const containerAVL = selecionar("container-arvore");
+
+let arrastandoAVL = false;
+let inicioX = 0;
+let inicioY = 0;
+
+containerAVL.addEventListener("pointerdown", evento => {
+    if (evento.button !== 0) return;
+
+    const svg = selecionar("svg-avl");
+
+    if (!svg) return;
+
+    arrastandoAVL = true;
+
+    inicioX = evento.clientX;
+    inicioY = evento.clientY;
+
+    containerAVL.setPointerCapture(evento.pointerId);
+    containerAVL.classList.add("arrastando");
+});
+
+containerAVL.addEventListener("pointermove", evento => {
+    if (!arrastandoAVL) return;
+
+    const svg = selecionar("svg-avl");
+
+    if (!svg) return;
+
+    const matriz = svg.getScreenCTM();
+
+    if (!matriz) return;
+
+    deslocamentoX += (evento.clientX - inicioX) / matriz.a;
+    deslocamentoY += (evento.clientY - inicioY) / matriz.d;
+
+    inicioX = evento.clientX;
+    inicioY = evento.clientY;
+
+    atualizarVisualizacaoAVL();
+});
+
+function pararArrasteAVL() {
+    arrastandoAVL = false;
+    containerAVL.classList.remove("arrastando");
+}
+
+containerAVL.addEventListener("pointerup", pararArrasteAVL);
+containerAVL.addEventListener("pointercancel", pararArrasteAVL);
+containerAVL.addEventListener("lostpointercapture", pararArrasteAVL);

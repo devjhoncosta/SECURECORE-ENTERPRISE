@@ -698,3 +698,16 @@ td button {
 .texto-no-atual {
     fill: #0C1815;
 }
+
+/* Movimentação da árvore AVL */
+
+#container-arvore {
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    overflow: hidden;
+}
+
+#container-arvore.arrastando {
+    cursor: grabbing;
+}
