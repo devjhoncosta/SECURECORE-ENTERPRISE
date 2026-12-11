@@ -204,7 +204,7 @@ Exemplo de requisição para `POST /api/processar`:
 
 As mensagens originais aceitam de 1 a 100 caracteres. Mensagens a decifrar precisam ser Base64 válido. As seeds ficam entre 1 e 10006, porque o módulo da chave é 10007, e as prioridades da fila entre 1 e 5. A API confere se a filial e o modo de operação existem, valida os arquivos importados e responde os erros em JSON. A filial MATRIZ não pode ser removida, já que ela é a referência do sistema.
 
-## Dificuldade
+## Dificuldades
 A minha maior dificuldade durante o desenvolvimento do projeto foi implementar as estruturas de dados e fazer a integração delas com a interface do sistema, principalmente a Árvore AVL. Entender como funcionavam as rotações, o balanceamento e a geração das chaves de criptografia foi bastante desafiador. Também tive dificuldades na comunicação entre o Python e o JavaScript para exibir a árvore de forma dinâmica. Porém, com os testes e as correções realizadas ao longo do desenvolvimento, consegui compreender melhor esses conceitos e colocar o sistema em funcionamento.
 
 ## Testes
@@ -212,7 +212,7 @@ A minha maior dificuldade durante o desenvolvimento do projeto foi implementar a
 Os testes usam Pytest e cobrem as estruturas de dados, a API, a criptografia e o tratamento de arquivos.
 
 ```bash
-python -m pytest -v    
+python -m pytest -v   
 python -m pytest -q    
 ```
 
