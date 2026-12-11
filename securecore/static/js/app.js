@@ -792,6 +792,7 @@ function renderizarEtapa() {
     renderizarDetalhes(etapa);
     renderizarPercursos(etapa);
     renderizarRotacoes(etapa);
+    renderizarArvore(etapa);
 
     selecionar("btn-anterior").disabled =
         etapaAtual === 0;
@@ -991,3 +992,160 @@ selecionar("btn-pausar").addEventListener(
 selecionar("btn-reiniciar").addEventListener(
     "click", reiniciarSimulacao
 );
+
+// Criação de elementos SVG //
+function criarElementoSVG(tipo, atributos = {}) {
+    const elemento = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        tipo
+    );
+
+    Object.entries(atributos).forEach(([nome, valor]) => {
+        elemento.setAttribute(nome, valor);
+    });
+
+    return elemento;
+}
+
+
+// Desenho da árvore AVL //
+function renderizarArvore(etapa) {
+    const container = selecionar("container-arvore");
+
+    container.replaceChildren();
+
+    if (!etapa.arvore) return;
+
+    const nos = [];
+    const conexoes = [];
+
+    let indice = 0;
+
+    // Calcula as posições dos nós //
+    function posicionar(no, nivel = 0) {
+        if (!no) return null;
+
+        const esquerda = posicionar(
+            no.esquerda,
+            nivel + 1
+        );
+
+        const atual = {
+            chave: no.chave,
+            altura: no.altura,
+            x: 50 + indice * 85,
+            y: 50 + nivel * 95
+        };
+
+        indice++;
+
+        nos.push(atual);
+
+        const direita = posicionar(
+            no.direita,
+            nivel + 1
+        );
+
+        if (esquerda) {
+            conexoes.push({
+                origem: atual,
+                destino: esquerda
+            });
+        }
+
+        if (direita) {
+            conexoes.push({
+                origem: atual,
+                destino: direita
+            });
+        }
+
+        return atual;
+    }
+
+    posicionar(etapa.arvore);
+
+    const largura = Math.max(400, indice * 85 + 30);
+
+    const altura = Math.max(
+        300,
+        ...nos.map(no => no.y + 60)
+    );
+
+    const svg = criarElementoSVG("svg", {
+        id: "svg-avl",
+        viewBox: `0 0 ${largura} ${altura}`,
+        width: "100%",
+        height: "100%",
+        preserveAspectRatio: "xMidYMid meet"
+    });
+
+    const grupo = criarElementoSVG("g", {
+        id: "grupo-avl"
+    });
+
+    // Desenha as conexões //
+    conexoes.forEach(conexao => {
+        const linha = criarElementoSVG("line", {
+            x1: conexao.origem.x,
+            y1: conexao.origem.y,
+            x2: conexao.destino.x,
+            y2: conexao.destino.y,
+            class: "conexao-avl"
+        });
+
+        grupo.appendChild(linha);
+    });
+
+    // Desenha os nós //
+    nos.forEach(no => {
+        const atual = no.chave === etapa.chave;
+        const raiz = no.chave === etapa.arvore.chave;
+
+        const dados = simulacao.etapas.find(
+            item => item.chave === no.chave
+        );
+
+        const circulo = criarElementoSVG("circle", {
+            cx: no.x,
+            cy: no.y,
+            r: 30,
+            class: atual
+                ? "no-avl no-atual"
+                : "no-avl no-processado"
+        });
+
+        if (raiz) {
+            circulo.classList.add("no-raiz");
+        }
+
+        const caractere = criarElementoSVG("text", {
+            x: no.x,
+            y: no.y - 3,
+            class: atual
+                ? "texto-no texto-no-atual"
+                : "texto-no"
+        });
+
+        caractere.textContent = dados
+            ? dados.caractere === " "
+                ? "␣"
+                : dados.caractere
+            : "";
+
+        const chave = criarElementoSVG("text", {
+            x: no.x,
+            y: no.y + 15,
+            class: atual
+                ? "chave-no texto-no-atual"
+                : "chave-no"
+        });
+
+        chave.textContent = no.chave;
+
+        grupo.append(circulo, caractere, chave);
+    });
+
+    svg.appendChild(grupo);
+    container.appendChild(svg);
+}

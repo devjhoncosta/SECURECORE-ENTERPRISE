@@ -643,3 +643,58 @@ td button {
         padding: 18px;
     }
 }
+
+/* Visualização da árvore AVL */
+
+#visualizacao-avl {
+    width: 100%;
+    height: 420px;
+    overflow: hidden;
+    background: #0C1815;
+    border: 1px solid #30453F;
+    border-radius: 12px;
+}
+
+.conexao-avl {
+    stroke: #527168;
+    stroke-width: 2;
+}
+
+.no-avl {
+    stroke-width: 2;
+}
+
+.no-processado {
+    fill: #243B34;
+    stroke: #527168;
+}
+
+.no-atual {
+    fill: #34D399;
+    stroke: #34D399;
+}
+
+.no-raiz {
+    stroke: #FBBF24;
+    stroke-width: 3;
+}
+
+.texto-no {
+    fill: #E6EFEA;
+    font-size: 17px;
+    font-weight: 700;
+    text-anchor: middle;
+    pointer-events: none;
+}
+
+.chave-no {
+    fill: #A5BCB4;
+    font-size: 11px;
+    font-weight: 400;
+    text-anchor: middle;
+    pointer-events: none;
+}
+
+.texto-no-atual {
+    fill: #0C1815;
+}
